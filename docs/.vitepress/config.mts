@@ -43,7 +43,7 @@ export default defineConfig({
         items: [
           { text: '观众使用与油猴伴侣脚本', link: '/usage/viewer-and-userscript' },
           { text: '雪碧图打标工作台指南', link: '/usage/workbench-tagging' },
-          { text: '帮认游戏、身份与信任共识', link: '/usage/identify-and-crowdsourcing' },
+          { text: '协作广场、身份与信任共识', link: '/usage/identify-and-crowdsourcing' },
           { text: '站长后台 6 大工作区全解', link: '/usage/admin-operations' },
         ],
       },

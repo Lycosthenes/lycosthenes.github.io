@@ -37,12 +37,18 @@ docker compose up -d --build
 | `127.0.0.1:${ADMIN_HOST_PORT:-31630}` | `214` | **站长管理后台**：默认仅绑定宿主机回环 `127.0.0.1`，严禁直接暴露公网 |
 
 ::: warning Rootless Docker / Podman 用户的端口提示
-容器内默认监听 `213` 与 `214`（`< 1024` 特权端口），在常规 Docker 环境下可正常运行。若你的宿主环境强制要求容器以非 root 运行且禁止绑定 `< 1024` 端口，可在 `docker-compose.yml` 的 `environment` 中覆盖：
+若容器无法绑定低于 1024 的端口，请在 `docker-compose.yml` 的 `services.app` 中同步调整监听端口、端口映射和健康检查。保留已有的其他环境变量。
 ```yaml
-PORT: 8080
-ADMIN_PORT: 8081
+environment:
+  PORT: "8080"
+  ADMIN_PORT: "8081"
+ports:
+  - "${PUBLIC_PORT:-31629}:8080"
+  - "127.0.0.1:${ADMIN_HOST_PORT:-31630}:8081"
+healthcheck:
+  test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/health"]
 ```
-并将 `ports` 同步改为 `${PUBLIC_PORT:-31629}:8080` 与 `127.0.0.1:${ADMIN_HOST_PORT:-31630}:8081`。
+镜像内置的健康检查访问 213 端口，若只改监听和映射端口，容器会被误判为不健康。
 :::
 
 ## 3. 首次初始化 5 步走
@@ -114,15 +120,18 @@ docker compose logs app | grep -i -E "ADMIN_TOKEN|管理员密钥"
 
 ## 6. 本地源码开发启动（非 Docker）
 
-适合需要修改前后端源码并实时热重载的开发者：
+准备 Go 1.27.5、Node.js 22.12 及以上的 22.x 版本和 pnpm 10。两个终端都从主站仓库根目录执行。
 
 ```bash
-# 终端 1：启动 Go 后端（本地裸跑默认公网 :8080，管理端 127.0.0.1:8081）
-cd backend
-go run ./cmd/server
+# 终端 1 先构建后台页面，再启动 Go 服务
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+(cd backend && ADMIN_PORT=8081 STATIC_DIST_DIR=../frontend/dist go run ./cmd/server)
 
-# 终端 2：启动 Vite 前端开发服务（默认 :5174，自动代理 /api 请求至后端）
-cd frontend
-pnpm install
-pnpm dev
+# 终端 2 启动支持热更新的观众端
+(cd frontend && pnpm dev --port 5174 --strictPort)
 ```
+
+- **观众端**打开 `http://localhost:5174`。Vite 默认使用 5173，示例指定油猴脚本已匹配的 5174。`/api` 请求会转发到 `http://localhost:8080`。
+- **管理后台**打开 `http://127.0.0.1:8081/admin`。首次启动时可从终端 1 查看自动生成的管理员密钥。后台页面来自 `frontend/dist`，修改前端后需重新执行 `(cd frontend && pnpm build)` 并刷新页面。
+
+源码启动时，`ADMIN_PORT` 默认为空，管理接口和观众接口共用 8080 端口。示例显式设置了独立管理端口和静态资源目录。若省略 `STATIC_DIST_DIR`，Go 不提供前端页面。

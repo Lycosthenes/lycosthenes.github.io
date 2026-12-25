@@ -40,7 +40,7 @@ features:
 | :--- | :--- |
 | **第一次部署的站长** | [Docker 快速部署](/guide/quick-start) → [数据源配置与同步](/guide/sources-and-sync) → [双端口安全反代](/guide/admin-security) |
 | **日常维护数据的管理员** | [站长后台 6 大工作区](/usage/admin-operations) → [预算护栏与告警](/guide/quota-alerts) → [备份与升级](/guide/backup-and-upgrade) |
-| **看录像 / 参与打标的观众** | [观众端与油猴伴侣脚本](/usage/viewer-and-userscript) → [雪碧图工作台操作](/usage/workbench-tagging) → [帮认游戏与信任分](/usage/identify-and-crowdsourcing) |
+| **看录像 / 参与打标的观众** | [观众端与油猴伴侣脚本](/usage/viewer-and-userscript) → [雪碧图工作台操作](/usage/workbench-tagging) → [协作广场与信任分](/usage/identify-and-crowdsourcing) |
 | **接入自研识别引擎的开发者** | [AI 多引擎与 External 协议](/guide/ai-engine) → [注意细节与避坑清单](/notes/pitfalls-and-details) |
 
 ## 30 秒体验部署流程
